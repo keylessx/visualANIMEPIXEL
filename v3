@@ -1,0 +1,1026 @@
+--========================================================
+-- MAX LUCK ANIME PIXEL V4.5
+-- ULTIMATE PIXEL GOLD LOADING SCREEN
+-- REALISTIC LOAD TO 95% + SLOW CRAWL TO 100% (~10 MINUTES)
+-- + INTERACTIVE FALLING PIXEL ITEMS
+-- VOLT EXECUTOR
+-- CLIENT-SIDE VISUAL ONLY
+--========================================================
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local Old = PlayerGui:FindFirstChild("PixelLoadingUI")
+if Old then Old:Destroy() end
+
+--========================================================
+-- CONFIGURATION
+--========================================================
+
+local GOLD = Color3.fromRGB(255, 205, 35)
+local GOLD_LIGHT = Color3.fromRGB(255, 232, 120)
+local GOLD_DARK = Color3.fromRGB(145, 100, 15)
+
+local BLACK = Color3.fromRGB(5, 5, 7)
+local PANEL = Color3.fromRGB(14, 14, 17)
+local WHITE = Color3.fromRGB(245, 245, 245)
+local GRAY = Color3.fromRGB(135, 135, 145)
+
+local TOTAL_BLOCKS = 30
+
+-- Hanggang saan ang "normal" na loading
+local STOP_AT = 95
+
+-- Gaano katagal (seconds) bago umabot ng 95% (approx, may random)
+local LOAD_DURATION = 12
+
+-- Gaano katagal mula 95% hanggang 100% (600 = 10 minutes)
+local FINAL_DURATION = 600
+
+-- Gaano kabilis bumagal sa dulo (mas mataas = mas bumabagal sa dulo)
+-- 2 = smooth na pabagal, 3 = sobrang bagal sa huling bahagi
+local SLOWDOWN_POWER = 2
+
+--========================================================
+-- GUI SETUP
+--========================================================
+
+local Screen = Instance.new("ScreenGui")
+Screen.Name = "PixelLoadingUI"
+Screen.IgnoreGuiInset = true
+Screen.ResetOnSpawn = false
+Screen.DisplayOrder = 999999
+Screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Screen.Parent = PlayerGui
+
+-- BACKGROUND
+local Background = Instance.new("Frame")
+Background.Size = UDim2.fromScale(1, 1)
+Background.BackgroundColor3 = BLACK
+Background.BackgroundTransparency = 0.08
+Background.BorderSizePixel = 0
+Background.Parent = Screen
+
+--========================================================
+-- PIXEL BACKGROUND DECORATIONS
+--========================================================
+
+local Decorations = {}
+
+for i = 1, 35 do
+    local Pixel = Instance.new("Frame")
+    Pixel.Size = UDim2.fromOffset(
+        math.random(3, 7),
+        math.random(3, 7)
+    )
+
+    Pixel.Position = UDim2.fromScale(
+        math.random(),
+        math.random()
+    )
+
+    Pixel.BackgroundColor3 = GOLD
+    Pixel.BackgroundTransparency = math.random(85, 96) / 100
+    Pixel.BorderSizePixel = 0
+    Pixel.Parent = Background
+
+    table.insert(Decorations, Pixel)
+end
+
+--========================================================
+-- MAIN PANEL
+--========================================================
+
+local Main = Instance.new("Frame")
+Main.Name = "MainPanel"
+Main.Size = UDim2.new(0, 450, 0, 205)
+Main.Position = UDim2.new(0.5, -225, 0.5, -102)
+Main.BackgroundColor3 = PANEL
+Main.BorderSizePixel = 0
+Main.Parent = Background
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = GOLD
+MainStroke.Thickness = 2
+MainStroke.Parent = Main
+
+local MainScale = Instance.new("UIScale")
+MainScale.Scale = 0.9
+MainScale.Parent = Main
+
+--========================================================
+-- CORNER PIXEL DECORATIONS
+--========================================================
+
+local function CreateCorner(x, y)
+    local Holder = Instance.new("Frame")
+    Holder.Size = UDim2.fromOffset(20, 20)
+    Holder.Position = UDim2.new(
+        x, x == 0 and 0 or -20,
+        y, y == 0 and 0 or -20
+    )
+    Holder.BackgroundTransparency = 1
+    Holder.Parent = Main
+
+    local Line1 = Instance.new("Frame")
+    Line1.Size = UDim2.fromOffset(20, 4)
+    Line1.BackgroundColor3 = GOLD
+    Line1.BorderSizePixel = 0
+    Line1.Parent = Holder
+
+    local Line2 = Instance.new("Frame")
+    Line2.Size = UDim2.fromOffset(4, 20)
+    Line2.BackgroundColor3 = GOLD
+    Line2.BorderSizePixel = 0
+    Line2.Parent = Holder
+
+    if x == 1 then
+        Line1.Position = UDim2.new(1, -20, 0, 0)
+    end
+
+    if y == 1 then
+        Line2.Position = UDim2.new(0, 0, 1, -20)
+    end
+
+    if x == 1 and y == 1 then
+        Line2.Position = UDim2.new(1, -4, 1, -20)
+    end
+end
+
+CreateCorner(0, 0)
+CreateCorner(1, 0)
+CreateCorner(0, 1)
+CreateCorner(1, 1)
+
+--========================================================
+-- TOP ACCENT
+--========================================================
+
+local TopLine = Instance.new("Frame")
+TopLine.Size = UDim2.new(1, 0, 0, 4)
+TopLine.BackgroundColor3 = GOLD
+TopLine.BorderSizePixel = 0
+TopLine.Parent = Main
+
+--========================================================
+-- BRANDING
+--========================================================
+
+local Logo = Instance.new("TextLabel")
+Logo.Size = UDim2.new(1, -40, 0, 35)
+Logo.Position = UDim2.fromOffset(20, 17)
+Logo.BackgroundTransparency = 1
+Logo.Text = "MAX LUCK ANIME PIXEL"
+Logo.TextColor3 = GOLD
+Logo.Font = Enum.Font.Arcade
+Logo.TextSize = 19
+Logo.TextXAlignment = Enum.TextXAlignment.Left
+Logo.Parent = Main
+
+local Edition = Instance.new("TextLabel")
+Edition.Size = UDim2.new(1, -40, 0, 17)
+Edition.Position = UDim2.fromOffset(21, 52)
+Edition.BackgroundTransparency = 1
+Edition.Text = "ULTIMATE PIXEL GOLD EDITION"
+Edition.TextColor3 = GRAY
+Edition.Font = Enum.Font.Code
+Edition.TextSize = 11
+Edition.TextXAlignment = Enum.TextXAlignment.Left
+Edition.Parent = Main
+
+local Version = Instance.new("TextLabel")
+Version.Size = UDim2.fromOffset(65, 20)
+Version.Position = UDim2.new(1, -85, 0, 25)
+Version.BackgroundTransparency = 1
+Version.Text = "V4.5"
+Version.TextColor3 = WHITE
+Version.Font = Enum.Font.Code
+Version.TextSize = 13
+Version.TextXAlignment = Enum.TextXAlignment.Right
+Version.Parent = Main
+
+--========================================================
+-- DIVIDER
+--========================================================
+
+local Divider = Instance.new("Frame")
+Divider.Size = UDim2.new(1, -40, 0, 1)
+Divider.Position = UDim2.fromOffset(20, 78)
+Divider.BackgroundColor3 = Color3.fromRGB(55, 55, 60)
+Divider.BorderSizePixel = 0
+Divider.Parent = Main
+
+--========================================================
+-- STATUS
+--========================================================
+
+local Status = Instance.new("TextLabel")
+Status.Size = UDim2.new(1, -110, 0, 23)
+Status.Position = UDim2.fromOffset(21, 89)
+Status.BackgroundTransparency = 1
+Status.Text = "INITIALIZING SYSTEM"
+Status.TextColor3 = WHITE
+Status.Font = Enum.Font.Code
+Status.TextSize = 12
+Status.TextXAlignment = Enum.TextXAlignment.Left
+Status.Parent = Main
+
+local Percent = Instance.new("TextLabel")
+Percent.Size = UDim2.fromOffset(80, 23)
+Percent.Position = UDim2.new(1, -100, 0, 89)
+Percent.BackgroundTransparency = 1
+Percent.Text = "0%"
+Percent.TextColor3 = GOLD
+Percent.Font = Enum.Font.Arcade
+Percent.TextSize = 15
+Percent.TextXAlignment = Enum.TextXAlignment.Right
+Percent.Parent = Main
+
+--========================================================
+-- LOADING BAR
+--========================================================
+
+local BarBack = Instance.new("Frame")
+BarBack.Size = UDim2.new(1, -40, 0, 28)
+BarBack.Position = UDim2.fromOffset(20, 119)
+BarBack.BackgroundColor3 = BLACK
+BarBack.BorderColor3 = GOLD_DARK
+BarBack.BorderSizePixel = 2
+BarBack.ClipsDescendants = true
+BarBack.Parent = Main
+
+local Blocks = {}
+
+for i = 1, TOTAL_BLOCKS do
+    local Block = Instance.new("Frame")
+    Block.Name = "Pixel_" .. i
+
+    Block.Size = UDim2.new(
+        1 / TOTAL_BLOCKS,
+        -3,
+        1,
+        -6
+    )
+
+    Block.Position = UDim2.new(
+        (i - 1) / TOTAL_BLOCKS,
+        2,
+        0,
+        3
+    )
+
+    Block.BackgroundColor3 = GOLD
+    Block.BorderSizePixel = 0
+    Block.Visible = false
+    Block.Parent = BarBack
+
+    Blocks[i] = Block
+end
+
+--========================================================
+-- FOOTER
+--========================================================
+
+local Footer = Instance.new("TextLabel")
+Footer.Size = UDim2.new(1, -40, 0, 18)
+Footer.Position = UDim2.fromOffset(20, 158)
+Footer.BackgroundTransparency = 1
+Footer.Text = "SYSTEM STATUS: INITIALIZING"
+Footer.TextColor3 = GRAY
+Footer.Font = Enum.Font.Code
+Footer.TextSize = 10
+Footer.TextXAlignment = Enum.TextXAlignment.Left
+Footer.Parent = Main
+
+local FooterRight = Instance.new("TextLabel")
+FooterRight.Size = UDim2.fromOffset(110, 18)
+FooterRight.Position = UDim2.new(1, -130, 0, 158)
+FooterRight.BackgroundTransparency = 1
+FooterRight.Text = "PIXEL ENGINE"
+FooterRight.TextColor3 = GOLD_DARK
+FooterRight.Font = Enum.Font.Code
+FooterRight.TextSize = 10
+FooterRight.TextXAlignment = Enum.TextXAlignment.Right
+FooterRight.Parent = Main
+
+--========================================================
+-- HELPERS
+--========================================================
+
+local function SetBar(Value)
+    local Filled = math.clamp(
+        math.floor((Value / 100) * TOTAL_BLOCKS),
+        1,
+        TOTAL_BLOCKS
+    )
+
+    for i = 1, TOTAL_BLOCKS do
+        Blocks[i].Visible = i <= Filled
+    end
+end
+
+--========================================================
+-- ENTRANCE ANIMATION
+--========================================================
+
+MainScale.Scale = 0.85
+Main.BackgroundTransparency = 1
+MainStroke.Transparency = 1
+
+TweenService:Create(
+    MainScale,
+    TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+    {Scale = 1}
+):Play()
+
+TweenService:Create(
+    Main,
+    TweenInfo.new(0.35),
+    {BackgroundTransparency = 0}
+):Play()
+
+TweenService:Create(
+    MainStroke,
+    TweenInfo.new(0.4),
+    {Transparency = 0}
+):Play()
+
+--========================================================
+-- BORDER PULSE + PIXEL ANIMATION
+--========================================================
+
+local Running = true
+
+task.spawn(function()
+    local Pulse = 0
+
+    while Running and Screen.Parent do
+        Pulse += 0.05
+
+        MainStroke.Color = GOLD:Lerp(
+            GOLD_LIGHT,
+            (math.sin(Pulse * 2) + 1) / 2
+        )
+
+        for i, Pixel in ipairs(Decorations) do
+            Pixel.BackgroundTransparency =
+                0.88 + (math.sin(Pulse + i) * 0.06)
+        end
+
+        RunService.Heartbeat:Wait()
+    end
+end)
+
+--========================================================
+-- FALLING PIXEL ITEMS (INTERACTIVE)
+-- I-click / i-tap ang mga nahuhulog para makakuha ng LUCK
+--========================================================
+
+local MAX_FALLING = 22          -- pinakamaraming sabay na nahuhulog
+local SPAWN_MIN = 0.2           -- pinakamabilis na pagitan ng spawn (sec)
+local SPAWN_MAX = 0.6           -- pinakamabagal na pagitan ng spawn (sec)
+
+Main.ZIndex = 10
+
+local FallLayer = Instance.new("Frame")
+FallLayer.Name = "FallLayer"
+FallLayer.Size = UDim2.fromScale(1, 1)
+FallLayer.BackgroundTransparency = 1
+FallLayer.ZIndex = 2
+FallLayer.Parent = Background
+
+-- Kulay ng bawat letra sa pixel art
+local PIXEL_COLORS = {
+    G = GOLD,
+    Y = GOLD_LIGHT,
+    D = GOLD_DARK,
+    W = Color3.fromRGB(255, 255, 255),
+    S = Color3.fromRGB(200, 205, 215),
+    s = Color3.fromRGB(110, 115, 130),
+    K = Color3.fromRGB(120, 70, 35),
+    P = Color3.fromRGB(255, 130, 180),
+    p = Color3.fromRGB(255, 195, 220),
+    R = Color3.fromRGB(235, 50, 70),
+    B = Color3.fromRGB(60, 140, 255),
+    b = Color3.fromRGB(150, 205, 255),
+    M = Color3.fromRGB(155, 70, 230),
+    m = Color3.fromRGB(205, 150, 255),
+}
+
+-- Pixel art ng mga item
+local ITEMS = {
+    {
+        Name = "SWORD", Weight = 10, Value = 1, Spin = 40,
+        Burst = {"S", "W", "G"},
+        Grid = {
+            "..W..",
+            "..S..",
+            "..S..",
+            "..S..",
+            "..S..",
+            "..S..",
+            "..S..",
+            "GGDGG",
+            "..K..",
+            "..K..",
+            "..G..",
+        },
+    },
+    {
+        Name = "STAR", Weight = 14, Value = 1, Spin = 90,
+        Burst = {"G", "Y", "W"},
+        Grid = {
+            "...Y...",
+            "...G...",
+            "..GGG..",
+            "GGGYGGG",
+            ".GGGGG.",
+            ".GG.GG.",
+            "G.....G",
+        },
+    },
+    {
+        Name = "SAKURA", Weight = 22, Value = 1, Spin = 120,
+        Burst = {"P", "p", "W"},
+        Grid = {
+            ".pp..",
+            "pPPp.",
+            "pPPPp",
+            ".pPPp",
+            "..pp.",
+        },
+    },
+    {
+        Name = "GEM", Weight = 9, Value = 2, Spin = 30,
+        Burst = {"B", "b", "W"},
+        Grid = {
+            ".bbbbb.",
+            "bWbbbbB",
+            "BBBBBBB",
+            ".BBBBB.",
+            "..BBB..",
+            "...B...",
+        },
+    },
+    {
+        Name = "COIN", Weight = 16, Value = 1, Spin = 0,
+        Burst = {"G", "Y", "D"},
+        Grid = {
+            ".DGGD.",
+            "GYYGGD",
+            "GYGGGD",
+            "GYGGGD",
+            "GGGGDD",
+            ".DDDD.",
+        },
+    },
+    {
+        Name = "SHURIKEN", Weight = 9, Value = 1, Spin = 360,
+        Burst = {"S", "s", "W"},
+        Grid = {
+            "...S...",
+            "...S...",
+            "..sss..",
+            "SSsKsSS",
+            "..sss..",
+            "...S...",
+            "...S...",
+        },
+    },
+    {
+        Name = "POTION", Weight = 8, Value = 2, Spin = 25,
+        Burst = {"M", "m", "W"},
+        Grid = {
+            ".KKK.",
+            "..W..",
+            ".WmW.",
+            "WmMmW",
+            "WMMMW",
+            "WMMMW",
+            ".WWW.",
+        },
+    },
+    {
+        Name = "HEART", Weight = 8, Value = 1, Spin = 20,
+        Burst = {"R", "P", "W"},
+        Grid = {
+            ".RR.RR.",
+            "RWRRRRR",
+            "RRRRRRR",
+            ".RRRRR.",
+            "..RRR..",
+            "...R...",
+        },
+    },
+    {
+        Name = "LEGENDARY CROWN", Weight = 3, Value = 10, Spin = 15,
+        Legendary = true,
+        Burst = {"G", "Y", "R", "B", "W"},
+        Grid = {
+            "G..G..G",
+            "GG.G.GG",
+            "GGGGGGG",
+            "GRGBGRG",
+            "GGGGGGG",
+            "DDDDDDD",
+        },
+    },
+}
+
+local TotalWeight = 0
+for _, Def in ipairs(ITEMS) do
+    TotalWeight += Def.Weight
+end
+
+local function PickItem()
+    local Roll = math.random() * TotalWeight
+    for _, Def in ipairs(ITEMS) do
+        Roll -= Def.Weight
+        if Roll <= 0 then
+            return Def
+        end
+    end
+    return ITEMS[1]
+end
+
+--========================================================
+-- LUCK COUNTER (TAAS NG SCREEN)
+--========================================================
+
+local Counter = Instance.new("TextLabel")
+Counter.Name = "LuckCounter"
+Counter.AnchorPoint = Vector2.new(0.5, 0)
+Counter.Position = UDim2.new(0.5, 0, 0, 18)
+Counter.Size = UDim2.fromOffset(320, 26)
+Counter.BackgroundTransparency = 1
+Counter.Text = "LUCK COLLECTED: 0"
+Counter.TextColor3 = GOLD
+Counter.Font = Enum.Font.Arcade
+Counter.TextSize = 18
+Counter.ZIndex = 11
+Counter.Parent = Background
+
+local CounterScale = Instance.new("UIScale")
+CounterScale.Parent = Counter
+
+local Hint = Instance.new("TextLabel")
+Hint.Name = "Hint"
+Hint.AnchorPoint = Vector2.new(0.5, 0)
+Hint.Position = UDim2.new(0.5, 0, 0, 44)
+Hint.Size = UDim2.fromOffset(320, 16)
+Hint.BackgroundTransparency = 1
+Hint.Text = "TAP THE FALLING ITEMS!"
+Hint.TextColor3 = GRAY
+Hint.Font = Enum.Font.Code
+Hint.TextSize = 11
+Hint.ZIndex = 11
+Hint.Parent = Background
+
+local Collected = 0
+local Falling = {}
+
+--========================================================
+-- SPRITE BUILDER
+--========================================================
+
+local function BuildSprite(Parent, Grid, PixelSize)
+    local Rows = #Grid
+    local Cols = #Grid[1]
+
+    for r = 1, Rows do
+        local Line = Grid[r]
+        for c = 1, Cols do
+            local Char = string.sub(Line, c, c)
+            local Color = PIXEL_COLORS[Char]
+
+            if Color then
+                local Px = Instance.new("Frame")
+                Px.Size = UDim2.fromOffset(PixelSize, PixelSize)
+                Px.Position = UDim2.fromOffset((c - 1) * PixelSize, (r - 1) * PixelSize)
+                Px.BackgroundColor3 = Color
+                Px.BorderSizePixel = 0
+                Px.Parent = Parent
+            end
+        end
+    end
+
+    return Vector2.new(Cols * PixelSize, Rows * PixelSize)
+end
+
+--========================================================
+-- COLLECT EFFECT
+--========================================================
+
+local function Burst(Position, Def)
+    local Count = Def.Legendary and 22 or 10
+
+    for i = 1, Count do
+        local Bit = Instance.new("Frame")
+        local Size = math.random(3, Def.Legendary and 7 or 5)
+        Bit.Size = UDim2.fromOffset(Size, Size)
+        Bit.AnchorPoint = Vector2.new(0.5, 0.5)
+        Bit.Position = UDim2.fromOffset(Position.X, Position.Y)
+        Bit.BackgroundColor3 = PIXEL_COLORS[Def.Burst[math.random(1, #Def.Burst)]]
+        Bit.BorderSizePixel = 0
+        Bit.ZIndex = 3
+        Bit.Parent = FallLayer
+
+        local Angle = math.random() * math.pi * 2
+        local Dist = math.random(25, Def.Legendary and 110 or 60)
+
+        local Tween = TweenService:Create(
+            Bit,
+            TweenInfo.new(math.random(35, 65) / 100, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+            {
+                Position = UDim2.fromOffset(
+                    Position.X + math.cos(Angle) * Dist,
+                    Position.Y + math.sin(Angle) * Dist
+                ),
+                BackgroundTransparency = 1,
+                Rotation = math.random(-180, 180),
+            }
+        )
+        Tween:Play()
+        Tween.Completed:Connect(function()
+            Bit:Destroy()
+        end)
+    end
+
+    -- Floating text
+    local Float = Instance.new("TextLabel")
+    Float.AnchorPoint = Vector2.new(0.5, 0.5)
+    Float.Size = UDim2.fromOffset(220, 24)
+    Float.Position = UDim2.fromOffset(Position.X, Position.Y)
+    Float.BackgroundTransparency = 1
+    Float.Font = Enum.Font.Arcade
+    Float.ZIndex = 4
+    Float.TextStrokeTransparency = 0.3
+    Float.TextStrokeColor3 = BLACK
+
+    if Def.Legendary then
+        Float.Text = "LEGENDARY! +" .. Def.Value
+        Float.TextColor3 = GOLD_LIGHT
+        Float.TextSize = 20
+    else
+        Float.Text = "+" .. Def.Value .. " LUCK"
+        Float.TextColor3 = PIXEL_COLORS[Def.Burst[1]]
+        Float.TextSize = 14
+    end
+
+    Float.Parent = FallLayer
+
+    local FloatTween = TweenService:Create(
+        Float,
+        TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {
+            Position = UDim2.fromOffset(Position.X, Position.Y - 50),
+            TextTransparency = 1,
+            TextStrokeTransparency = 1,
+        }
+    )
+    FloatTween:Play()
+    FloatTween.Completed:Connect(function()
+        Float:Destroy()
+    end)
+end
+
+local function Collect(Item)
+    if Item.Collected then return end
+    Item.Collected = true
+
+    for i, Other in ipairs(Falling) do
+        if Other == Item then
+            table.remove(Falling, i)
+            break
+        end
+    end
+
+    local Btn = Item.Btn
+    local Center = Btn.AbsolutePosition + (Btn.AbsoluteSize / 2) - FallLayer.AbsolutePosition
+
+    Burst(Center, Item.Def)
+    Btn:Destroy()
+
+    Collected += Item.Def.Value
+    Counter.Text = "LUCK COLLECTED: " .. Collected
+
+    CounterScale.Scale = Item.Def.Legendary and 1.45 or 1.2
+    TweenService:Create(
+        CounterScale,
+        TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        {Scale = 1}
+    ):Play()
+
+    if Item.Def.Legendary then
+        Counter.TextColor3 = GOLD_LIGHT
+        task.delay(0.4, function()
+            if Counter.Parent then
+                Counter.TextColor3 = GOLD
+            end
+        end)
+    end
+end
+
+--========================================================
+-- SPAWN ITEM
+--========================================================
+
+local function SpawnItem()
+    local Def = PickItem()
+    local PixelSize = Def.Legendary and 5 or math.random(3, 4)
+
+    local Btn = Instance.new("TextButton")
+    Btn.Name = Def.Name
+    Btn.Text = ""
+    Btn.AutoButtonColor = false
+    Btn.BackgroundTransparency = 1
+    Btn.BorderSizePixel = 0
+    Btn.AnchorPoint = Vector2.new(0.5, 0.5)
+    Btn.ZIndex = 2
+
+    local SpriteSize = BuildSprite(Btn, Def.Grid, PixelSize)
+    Btn.Size = UDim2.fromOffset(SpriteSize.X, SpriteSize.Y)
+
+    local Scale = Instance.new("UIScale")
+    Scale.Parent = Btn
+
+    -- Glow sa legendary
+    if Def.Legendary then
+        local Glow = Instance.new("UIStroke")
+        Glow.Color = GOLD_LIGHT
+        Glow.Thickness = 2
+        Glow.Transparency = 0.4
+        Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        Glow.Parent = Btn
+        Btn.BackgroundColor3 = GOLD
+        Btn.BackgroundTransparency = 0.85
+    end
+
+    local Item = {
+        Btn = Btn,
+        Def = Def,
+        X = math.random(4, 96) / 100,
+        Y = -40,
+        T = 0,
+        Speed = Def.Legendary and math.random(45, 70) or math.random(60, 150),
+        SwayAmp = Def.Name == "SAKURA" and math.random(20, 45) or math.random(6, 22),
+        SwayFreq = math.random(6, 16) / 10,
+        Phase = math.random() * math.pi * 2,
+        Spin = Def.Spin * (math.random() < 0.5 and -1 or 1) * (math.random(70, 130) / 100),
+        Rot = math.random(-30, 30),
+        Collected = false,
+    }
+
+    -- Hover: lalaki konti
+    Btn.MouseEnter:Connect(function()
+        TweenService:Create(Scale, TweenInfo.new(0.15), {Scale = 1.35}):Play()
+    end)
+
+    Btn.MouseLeave:Connect(function()
+        TweenService:Create(Scale, TweenInfo.new(0.15), {Scale = 1}):Play()
+    end)
+
+    -- Click / Tap
+    Btn.Activated:Connect(function()
+        Collect(Item)
+    end)
+
+    Btn.Position = UDim2.new(Item.X, 0, 0, Item.Y)
+    Btn.Rotation = Item.Rot
+    Btn.Parent = FallLayer
+
+    table.insert(Falling, Item)
+end
+
+--========================================================
+-- FALL UPDATE LOOP
+--========================================================
+
+local FallConn = RunService.Heartbeat:Connect(function(dt)
+    local Height = FallLayer.AbsoluteSize.Y
+
+    for i = #Falling, 1, -1 do
+        local Item = Falling[i]
+
+        Item.T += dt
+        Item.Y += Item.Speed * dt
+        Item.Rot += Item.Spin * dt
+
+        local Sway = math.sin(Item.T * Item.SwayFreq + Item.Phase) * Item.SwayAmp
+
+        Item.Btn.Position = UDim2.new(Item.X, Sway, 0, Item.Y)
+        Item.Btn.Rotation = Item.Rot
+
+        if Item.Y > Height + 60 then
+            Item.Btn:Destroy()
+            table.remove(Falling, i)
+        end
+    end
+end)
+
+-- Spawner
+task.spawn(function()
+    while Running and Screen.Parent do
+        if #Falling < MAX_FALLING then
+            SpawnItem()
+        end
+        task.wait(math.random(SPAWN_MIN * 100, SPAWN_MAX * 100) / 100)
+    end
+end)
+
+--========================================================
+-- PHASE 1: START
+--========================================================
+
+local Percentage = 0
+
+Percent.Text = "0%"
+Status.Text = "INITIALIZING SYSTEM"
+Footer.Text = "SYSTEM STATUS: INITIALIZING"
+SetBar(1)
+
+task.wait(0.6)
+
+--========================================================
+-- PHASE 2: REALISTIC LOADING 0% -> 95%
+-- May konting bilis-bagal at hinto para mukhang totoo
+--========================================================
+
+-- Average na dagdag kada step para umabot ng 95 sa ~LOAD_DURATION
+local AvgStepTime = 0.09
+local Steps = LOAD_DURATION / AvgStepTime
+local AvgIncrement = STOP_AT / Steps
+
+while Percentage < STOP_AT do
+    -- Random na dagdag (minsan maliit, minsan biglang talon)
+    local Increment = AvgIncrement * (math.random(30, 180) / 100)
+
+    -- Paminsan-minsan biglang bilis
+    if math.random() < 0.06 then
+        Increment *= 3
+    end
+
+    Percentage = math.min(Percentage + Increment, STOP_AT)
+
+    Percent.Text = math.floor(Percentage) .. "%"
+    SetBar(Percentage)
+
+    if Percentage >= 80 then
+        Status.Text = "SYNCING ASSETS"
+    elseif Percentage >= 55 then
+        Status.Text = "LOADING COMPONENTS"
+    elseif Percentage >= 30 then
+        Status.Text = "LOADING TEXTURES"
+    elseif Percentage >= 10 then
+        Status.Text = "PREPARING INTERFACE"
+    end
+
+    if Percentage >= 50 then
+        Footer.Text = "SYSTEM STATUS: LOADING"
+    end
+
+    -- Normal na pagitan
+    local Delay = math.random(4, 14) / 100
+
+    -- Paminsan-minsan humihinto sandali (parang nag-load ng mabigat)
+    if math.random() < 0.05 then
+        Delay = math.random(40, 120) / 100
+    end
+
+    task.wait(Delay)
+end
+
+-- HINTO SA 95%
+Percentage = STOP_AT
+Percent.Text = STOP_AT .. "%"
+Status.Text = "FINALIZING SYSTEM"
+Footer.Text = "SYSTEM STATUS: PROCESSING"
+SetBar(Percentage)
+
+task.wait(1.5)
+
+--========================================================
+-- PHASE 3: 95% -> 100% PABAGAL NG PABAGAL (~10 MINUTES)
+--========================================================
+
+local FinalStart = os.clock()
+local Remaining = 100 - STOP_AT
+
+while true do
+    local Elapsed = os.clock() - FinalStart
+    local Progress = math.min(Elapsed / FINAL_DURATION, 1)
+
+    -- Ease-out: mabilis-bilis sa umpisa, pabagal nang pabagal sa dulo
+    local Eased = 1 - (1 - Progress) ^ SLOWDOWN_POWER
+
+    Percentage = STOP_AT + (Eased * Remaining)
+
+    if Progress >= 1 then
+        break
+    end
+
+    -- May isang decimal para kita na gumagalaw pa rin kahit mabagal
+    Percent.Text = string.format("%.1f%%", math.floor(Percentage * 10) / 10)
+    SetBar(Percentage)
+
+    if Percentage >= 99.5 then
+        Status.Text = "ALMOST COMPLETE"
+    elseif Percentage >= 99 then
+        Status.Text = "OPTIMIZING"
+    elseif Percentage >= 98 then
+        Status.Text = "VERIFYING COMPONENTS"
+    elseif Percentage >= 97 then
+        Status.Text = "APPLYING SETTINGS"
+    else
+        Status.Text = "FINALIZING SYSTEM"
+    end
+
+    RunService.Heartbeat:Wait()
+end
+
+for i = 1, TOTAL_BLOCKS do
+    Blocks[i].Visible = true
+end
+
+--========================================================
+-- COMPLETED
+--========================================================
+
+Percent.Text = "100%"
+Status.Text = "SYSTEM READY"
+Footer.Text = "SYSTEM STATUS: ONLINE"
+Percent.TextColor3 = GOLD_LIGHT
+
+task.wait(0.8)
+
+--========================================================
+-- EXIT ANIMATION
+--========================================================
+
+Running = false
+
+local Fade = TweenInfo.new(
+    0.45,
+    Enum.EasingStyle.Quad,
+    Enum.EasingDirection.In
+)
+
+TweenService:Create(MainScale, Fade, {
+    Scale = 0.92
+}):Play()
+
+TweenService:Create(Main, Fade, {
+    BackgroundTransparency = 1,
+    Position = UDim2.new(0.5, -225, 0.5, -112)
+}):Play()
+
+TweenService:Create(MainStroke, Fade, {
+    Transparency = 1
+}):Play()
+
+for _, Object in ipairs(Main:GetDescendants()) do
+    if Object:IsA("TextLabel") then
+        TweenService:Create(Object, Fade, {
+            TextTransparency = 1
+        }):Play()
+
+    elseif Object:IsA("Frame") then
+        TweenService:Create(Object, Fade, {
+            BackgroundTransparency = 1
+        }):Play()
+    end
+end
+
+-- Fade ng mga nahuhulog na item at counter
+for _, Object in ipairs(FallLayer:GetDescendants()) do
+    if Object:IsA("Frame") then
+        TweenService:Create(Object, Fade, {
+            BackgroundTransparency = 1
+        }):Play()
+    elseif Object:IsA("TextLabel") then
+        TweenService:Create(Object, Fade, {
+            TextTransparency = 1
+        }):Play()
+    end
+end
+
+for _, Label in ipairs({Counter, Hint}) do
+    TweenService:Create(Label, Fade, {
+        TextTransparency = 1
+    }):Play()
+end
+
+TweenService:Create(Background, Fade, {
+    BackgroundTransparency = 1
+}):Play()
+
+task.wait(0.5)
+FallConn:Disconnect()
+Screen:Destroy()
+
+--========================================================
+-- END MAX LUCK ANIME PIXEL V4.5
+--========================================================
